@@ -1,4 +1,5 @@
 import joblib
+import os
 import pandas as pd
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,12 +9,16 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins = ["http://localhost:3000"],
-    allow_methods = ["POST"],
+    allow_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(","),
+    allow_methods = ["POST", "GET", "OPTIONS"],
     allow_headers = ["*"],
+    allow_credentials = True,
 )
 
-model = joblib.load("ethical_discount_model_v1.joblib")
+# Get the directory where this script is located and navigate to parent to find the model
+script_dir = os.path.dirname(os.path.abspath(__file__))
+model_path = os.path.join(script_dir, "..", "ethical_discount_model_v1.joblib")
+model = joblib.load(model_path)
 
 class TicketRequest(BaseModel):
     distance_miles: float
@@ -60,5 +65,3 @@ def predict(req: TicketRequest):
         "final_discount": round(float(final), 4),
         "audit_trail": " | ".join(audit_notes) if audit_notes else "PASS",
     }
-
-## uvicorn api.main:app --reload ##
