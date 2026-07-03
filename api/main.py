@@ -9,7 +9,7 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(","),
+    allow_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000", "https://ticketing-project-k8bg5ryea-hazmza.vercel.app/test").split(","),
     allow_methods = ["POST", "GET", "OPTIONS"],
     allow_headers = ["*"],
     allow_credentials = True,
